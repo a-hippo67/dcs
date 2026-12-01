@@ -1,0 +1,66 @@
+# =============================================================
+# 01 半加器 —— 最小可运行例子
+#
+#   gate   : 基本门（ps 级延迟）
+#   func   : 集成电路，运行时按结构展开
+#   table  : 真值表（ns 级延迟）
+#   compile: 把 func 仿真成真值表
+#   design : 可运行顶层（GUI 里的开关 + LED）
+# =============================================================
+
+gate AND2 {
+  in a, b
+  out y
+  delay 120ps
+  truth {
+    0 0 -> 0
+    0 1 -> 0
+    1 0 -> 0
+    1 1 -> 1
+  }
+}
+
+gate XOR2 {
+  in a, b
+  out y
+  delay 150ps
+  truth {
+    0 0 -> 0
+    0 1 -> 1
+    1 0 -> 1
+    1 1 -> 0
+  }
+}
+
+# 结构化的半加器：两个门
+func HalfAdder {
+  in a, b
+  out s, c
+  XOR2 u_xor (a, b) -> s
+  AND2 u_and (a, b) -> c
+}
+
+# 功能等价的真值表写法
+table HalfAdderT {
+  in a, b
+  out s, c
+  delay 250ps
+  rows {
+    0 0 -> 0 0
+    0 1 -> 1 0
+    1 0 -> 1 0
+    1 1 -> 0 1
+  }
+}
+
+# 手动编译：结构 -> 真值表，产物叫 HalfAdderC
+compile HalfAdder as HalfAdderC {
+  mode exhaustive
+  delay 1ns
+}
+
+design HalfDemo {
+  in a, b
+  out s, c
+  HalfAdder u (a, b) -> (s, c)
+}

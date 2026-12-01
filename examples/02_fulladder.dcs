@@ -1,0 +1,69 @@
+# =============================================================
+# 02 全加器 —— 层次化：func 里套 func
+#   FullAdder = 2 个 HalfAdder + 1 个 OR2
+# =============================================================
+
+gate AND2 {
+  in a, b
+  out y
+  delay 120ps
+  truth {
+    0 0 -> 0
+    0 1 -> 0
+    1 0 -> 0
+    1 1 -> 1
+  }
+}
+
+gate OR2 {
+  in a, b
+  out y
+  delay 130ps
+  truth {
+    0 0 -> 0
+    0 1 -> 1
+    1 0 -> 1
+    1 1 -> 1
+  }
+}
+
+gate XOR2 {
+  in a, b
+  out y
+  delay 150ps
+  truth {
+    0 0 -> 0
+    0 1 -> 1
+    1 0 -> 1
+    1 1 -> 0
+  }
+}
+
+func HalfAdder {
+  in a, b
+  out s, c
+  XOR2 u_xor (a, b) -> s
+  AND2 u_and (a, b) -> c
+}
+
+# 扩展函数：直接使用已有的集成电路
+func FullAdder {
+  in a, b, cin
+  out s, cout
+  wire t1, t2, t3
+  HalfAdder h1 (a, b) -> (t1, t2)
+  HalfAdder h2 (t1, cin) -> (s, t3)
+  OR2 u_or (t2, t3) -> cout
+}
+
+# 自动编译（mode auto：输入只有 3 bit，直接穷举）
+compile FullAdder as FullAdderT {
+  mode auto
+  delay 2ns
+}
+
+design FullDemo {
+  in a, b, cin
+  out s, cout
+  FullAdder u (a, b, cin) -> (s, cout)
+}

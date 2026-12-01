@@ -1,0 +1,76 @@
+# =============================================================
+# 05 综合示例
+#   * 脚本生成的真值表（4 位加法器，256 行不用手写）
+#   * 结构化 func + 手动测试规则编译（hybrid 模式）
+# =============================================================
+
+gate AND2 {
+  in a, b
+  out y
+  delay 120ps
+  truth {
+    0 0 -> 0
+    0 1 -> 0
+    1 0 -> 0
+    1 1 -> 1
+  }
+}
+
+gate OR2 {
+  in a, b
+  out y
+  delay 130ps
+  truth {
+    0 0 -> 0
+    0 1 -> 1
+    1 0 -> 1
+    1 1 -> 1
+  }
+}
+
+# ---- 脚本生成：4 位 + 4 位 = 5 位 ----
+table Add4 {
+  in a[4], b[4]
+  out s[5]
+  delay 6ns
+  gen {
+    for i in 0..255 {
+      yield (i & 15), ((i >> 4) & 15) -> ((i & 15) + ((i >> 4) & 15))
+    }
+  }
+}
+
+# ---- 结构化：三取二多数表决 ----
+func Majority3 {
+  in a, b, c
+  out y
+  wire t1, t2, t3, t4
+  AND2 g1 (a, b) -> t1
+  AND2 g2 (a, c) -> t2
+  AND2 g3 (b, c) -> t3
+  OR2  g4 (t1, t2) -> t4
+  OR2  g5 (t4, t3) -> y
+}
+
+# 手动测试规则：显式覆盖全 0 / 全 1 这类特殊情况，其余随机抽样
+compile Majority3 as Maj3T {
+  mode hybrid
+  vectors {
+    1 1 1
+    0 0 0
+  }
+  random 16
+  delay 1ns
+}
+
+design AluDemo {
+  in a[4], b[4]
+  out s[5]
+  Add4 add (a, b) -> s
+}
+
+design MajDemo {
+  in a, b, c
+  out y
+  Majority3 m (a, b, c) -> y
+}
